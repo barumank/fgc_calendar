@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Pause, Play, Volume2, VolumeX, Vote, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pause, Play, Volume2, VolumeX, Vote, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Modal } from '@/src/components/common/modal';
@@ -57,16 +57,26 @@ function PodcastArtwork() {
   </div>;
 }
 
-function PodcastPanel({ title, duration, children }: { title: string; duration: string; children: React.ReactNode }) {
-  return <div className="rounded-2xl border border-violet-400/40 bg-[linear-gradient(120deg,rgba(36,22,57,.96),rgba(20,19,40,.98))] p-3 shadow-[0_0_25px_rgba(158,68,255,.16)] sm:p-4">
-    <div className="grid grid-cols-[58px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[58px_minmax(0,1fr)] sm:gap-5">
-      <PodcastArtwork/>
+function PodcastPanel({ title, duration, children, collapsed = false, expanded = false, onToggle }: { title: string; duration: string; children: React.ReactNode; collapsed?: boolean; expanded?: boolean; onToggle?: () => void }) {
+  return <div className={`rounded-2xl border border-violet-400/40 bg-[linear-gradient(120deg,rgba(36,22,57,.96),rgba(20,19,40,.98))] p-3 shadow-[0_0_25px_rgba(158,68,255,.16)] sm:p-4 ${collapsed && !expanded ? 'h-[155px]' : ''}`}>
+    <div className={`grid grid-cols-[58px_minmax(0,1fr)] gap-3 sm:grid-cols-[58px_minmax(0,1fr)] sm:gap-5 ${collapsed && !expanded ? 'h-full items-center' : 'items-start'}`}>
+      <div className="flex flex-col items-center gap-2">
+        <PodcastArtwork/>
+        {collapsed && onToggle && <button type="button" onClick={onToggle} aria-label={expanded ? 'Свернуть видеоподкаст' : 'Развернуть видеоподкаст'} aria-expanded={expanded} title={expanded ? 'Свернуть' : 'Развернуть'} className="flex h-6 w-8 items-center justify-center rounded-md border border-violet-300/40 bg-violet-500/15 text-violet-100 transition hover:bg-violet-500/30">{expanded ? <ChevronUp className="h-4 w-4"/> : <ChevronDown className="h-4 w-4"/>}</button>}
+      </div>
       <div className="min-w-0"><div className="mb-2 flex items-center justify-between gap-3"><div className="min-w-0"><p className="text-xs font-medium text-violet-300">Подкаст</p><p className="mt-1 truncate text-sm font-semibold text-white sm:text-base">{title}</p></div><span className="shrink-0 text-xs tabular-nums text-slate-300 sm:text-sm">{duration}</span></div>{children}</div>
     </div>
   </div>;
 }
 
-function PodcastWidget({ url, nickname }: { url: string; nickname: string }) {
+function VideoPodcastWidget({ url, title }: { url: string; title: string }) {
+  const [expanded, setExpanded] = useState(false);
+  return <PodcastPanel title={title} duration="" collapsed expanded={expanded} onToggle={() => setExpanded((value) => !value)}>
+    {expanded && <iframe title={title} src={url} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" className="aspect-video w-full rounded-xl"/>}
+  </PodcastPanel>;
+}
+
+function PodcastWidget({ url, nickname, isVideoPodcast = false }: { url: string; nickname: string; isVideoPodcast?: boolean }) {
   const podcastTitle = `Интервью с ${nickname}`;
   let parsed: URL | null = null;
   try { parsed = new URL(url); } catch { /* Let the player show an unavailable state for malformed links. */ }
@@ -77,7 +87,10 @@ function PodcastWidget({ url, nickname }: { url: string; nickname: string }) {
   }
   if (parsed && (parsed.hostname === 'youtu.be' || parsed.hostname.endsWith('youtube.com') || parsed.hostname.endsWith('youtube-nocookie.com'))) {
     const videoId = parsed.hostname === 'youtu.be' ? parsed.pathname.slice(1) : parsed.searchParams.get('v') || parsed.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1];
-    if (videoId) return <PodcastPanel title={podcastTitle} duration=""><iframe title={podcastTitle} src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" className="aspect-video w-full rounded-xl"/></PodcastPanel>;
+    if (videoId) {
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`;
+      return isVideoPodcast ? <VideoPodcastWidget url={embedUrl} title={podcastTitle}/> : <PodcastPanel title={podcastTitle} duration=""><iframe title={podcastTitle} src={embedUrl} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" className="aspect-video w-full rounded-xl"/></PodcastPanel>;
+    }
   }
   if (parsed?.hostname.endsWith('soundcloud.com')) {
     const embedUrl = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23b44dff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false`;
@@ -352,7 +365,7 @@ export default function AdminLegendsPage() {
                 <h3 className="border-l-4 border-rose-500 pl-4 text-xl font-bold text-white sm:text-2xl">Заслуги и вклад в развитие сцены</h3>
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-100 sm:text-base lg:text-lg">{selectedCard.comment || selectedCard.achievement}</p>
               </div>
-              {(selectedCard.videoPodcastUrl || selectedCard.podcastUrl) && <div className="mt-4 md:col-start-2 md:row-start-2 md:mt-0"><PodcastWidget url={selectedCard.videoPodcastUrl || selectedCard.podcastUrl || ''} nickname={selectedCard.nickname}/></div>}
+              {(selectedCard.videoPodcastUrl || selectedCard.podcastUrl) && <div className="mt-4 md:col-start-2 md:row-start-2 md:mt-0"><PodcastWidget url={selectedCard.videoPodcastUrl || selectedCard.podcastUrl || ''} nickname={selectedCard.nickname} isVideoPodcast={!!selectedCard.videoPodcastUrl}/></div>}
             </div>
           </div>
         </div>}
