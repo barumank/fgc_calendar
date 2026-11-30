@@ -207,7 +207,7 @@ export default function AdminLegendsPage() {
   const openVote = async () => {
     if (status === 'loading') return;
     if (!session) {
-      showToast('Для голосования необходимо авторизоваться', 'info');
+      window.dispatchEvent(new Event('fightnexus:open-login'));
       return;
     }
     setVoteOpen(true);

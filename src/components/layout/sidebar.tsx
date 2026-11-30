@@ -79,6 +79,12 @@ export function Sidebar() {
   const [submitting, setSubmitting] = useState(false);
   const { tier, mobileOpen, setMobileOpen, railExpanded, setRailExpanded } = useSidebarLayout();
 
+  useEffect(() => {
+    const openLoginModal = () => setShowLoginModal(true);
+    window.addEventListener('fightnexus:open-login', openLoginModal);
+    return () => window.removeEventListener('fightnexus:open-login', openLoginModal);
+  }, []);
+
   const isOffCanvas = tier === 'compact';
   const isIconOnly = tier === 'collapsed' && !railExpanded;
 
