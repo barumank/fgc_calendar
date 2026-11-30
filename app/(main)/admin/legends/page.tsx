@@ -142,9 +142,9 @@ function DirectAudioPlayer({ url, title }: { url: string; title: string }) {
   </>;
 }
 
-function LegendPlaque({ number, nickname }: { number: number; nickname?: string }) {
+function LegendPlaque({ number, nickname, published = false }: { number: number; nickname?: string; published?: boolean }) {
   return (
-    <div className="relative z-20 -mb-0.5 flex h-9 w-[60%] min-w-[120px] max-w-[220px] items-center justify-center">
+    <div className={`relative z-20 -mb-0.5 flex h-9 items-center justify-center ${published ? 'w-[300px] max-w-[calc(100%-12px)]' : 'w-[60%] min-w-[120px] max-w-[220px]'}`}>
       <svg viewBox="0 0 220 40" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 h-full w-full drop-shadow-[0_2px_3px_rgba(0,0,0,.7)]">
         <path d="M21 1.5H199L218.5 20 199 38.5H21L1.5 20Z" fill="#181827" stroke="#818394" strokeWidth="1.7" />
         <path d="M23 5H197L212 20 197 35H23L8 20Z" fill="none" stroke="#3e4052" strokeWidth="1.2" />
@@ -305,7 +305,7 @@ export default function AdminLegendsPage() {
             const card = publishedCards.find((published) => published.displayPosition === number);
             return <article key={number} className={`group relative flex h-[135px] flex-col items-center justify-end overflow-hidden rounded-[10px] px-2 pb-1.5 transition-colors ${card ? 'border border-slate-100/70 bg-[linear-gradient(135deg,#aeb7c4_0%,#edf0f4_19%,#a3adbb_38%,#fafbfc_52%,#c2cad4_72%,#929eae_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_3px_14px_rgba(0,0,0,.22)] hover:border-white' : 'border border-violet-200/[.08] bg-[linear-gradient(145deg,rgba(26,26,45,.96),rgba(23,22,41,.96)_58%,rgba(32,25,49,.96))] shadow-[inset_0_1px_0_rgba(255,255,255,.025)] hover:border-violet-300/25'}`}>
               <div className={`absolute inset-0 ${card ? 'bg-[radial-gradient(ellipse_at_50%_12%,rgba(255,255,255,.72),transparent_62%)]' : 'bg-[radial-gradient(ellipse_at_50%_100%,rgba(167,139,250,.17),transparent_62%)]'}`}/>
-              {card ? <><button type="button" aria-label={`Открыть карточку легенды ${card.nickname}`} onClick={() => setSelectedCard(card)} className="absolute inset-0 z-10 flex items-center justify-center px-3 pb-8 text-center"><span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,.12),rgba(117,130,148,.08)_55%,rgba(51,62,78,.18))]"/><span className="relative z-10 max-w-full truncate rounded-md border border-white/50 bg-slate-800/10 px-3 py-1.5 text-sm font-bold text-slate-800 drop-shadow-[0_1px_1px_rgba(255,255,255,.65)] sm:text-base">{card.nomination}</span></button><LegendPlaque number={number} nickname={card.nickname}/></> : <><div className="absolute top-[4px] z-0 opacity-85 grayscale"><MysteryPortrait/></div><LegendPlaque number={number}/></>}
+              {card ? <><button type="button" aria-label={`Открыть карточку легенды ${card.nickname}`} onClick={() => setSelectedCard(card)} className="absolute inset-0 z-10 flex items-center justify-center px-3 pb-8 text-center"><span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,.12),rgba(117,130,148,.08)_55%,rgba(51,62,78,.18))]"/><span className="relative z-10 max-w-full truncate rounded-md border border-white/50 bg-slate-800/10 px-3 py-1.5 text-sm font-bold text-slate-800 drop-shadow-[0_1px_1px_rgba(255,255,255,.65)] sm:text-base">{card.nickname}</span></button><LegendPlaque number={number} nickname={card.nomination} published/></> : <><div className="absolute top-[4px] z-0 opacity-85 grayscale"><MysteryPortrait/></div><LegendPlaque number={number}/></>}
             </article>;
           })}
         </section>
