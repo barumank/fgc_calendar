@@ -3,10 +3,15 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/require-role';
 import { getLegendVoteState, LEGEND_VOTE_ROLE_LABELS } from '@/lib/legend-votes';
+import { getClientIp } from '@/lib/client-ip';
+import { isRateLimited, pruneOldSubmissions } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
 const ALLOWED_NICKNAME = /^[\p{L}\p{N}_ -]+$/u;
+const RATE_LIMIT_KIND = 'legend_vote';
+const RATE_LIMIT_MAX = 1;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
 export async function GET() {
   const { session, error } = await requireRole(['admin', 'moderator', 'user']);
@@ -25,6 +30,11 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const { session, error } = await requireRole(['admin', 'moderator', 'user']);
   if (error) return error;
+
+  const ip = getClientIp(req);
+  if (await isRateLimited(RATE_LIMIT_KIND, ip, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS)) {
+    return NextResponse.json({ error: 'Кажется, вы хитрите - осторожно, вы можете получить бан. Ваши заявки больше не принимаются.' }, { status: 429 });
+  }
 
   let body: any;
   try {
@@ -59,10 +69,14 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Не удалось подтвердить пользователя' }, { status: 401 });
 
   try {
-    const vote = await prisma.legendVote.create({
-      data: { userId: user.id, legendNumber, nickname, role, comment },
-      select: { id: true, legendNumber: true, createdAt: true },
-    });
+    const [vote] = await prisma.$transaction([
+      prisma.legendVote.create({
+        data: { userId: user.id, legendNumber, nickname, role, comment },
+        select: { id: true, legendNumber: true, createdAt: true },
+      }),
+      prisma.requestSubmission.create({ data: { kind: RATE_LIMIT_KIND, ip } }),
+    ]);
+    pruneOldSubmissions();
     return NextResponse.json({ success: true, vote }, { status: 201 });
   } catch (cause) {
     if (cause instanceof Prisma.PrismaClientKnownRequestError && cause.code === 'P2002') {
