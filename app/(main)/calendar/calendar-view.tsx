@@ -47,7 +47,10 @@ function getCalendarDays(year: number, month: number) {
 }
 
 function dateStr(y: number, m: number, d: number) {
-  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  // Calendar cells can carry an adjacent month as -1 or 12 at year boundaries.
+  // Normalize through Date so their date string matches tournament start/end dates.
+  const date = new Date(y, m, d);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 function isTournamentOnDay(t: Tournament, y: number, m: number, d: number) {
