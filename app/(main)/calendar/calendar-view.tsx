@@ -34,14 +34,24 @@ function getCalendarDays(year: number, month: number) {
   const prevDays = new Date(year, month, 0).getDate();
   const days: { day: number; month: number; year: number; isCurrentMonth: boolean }[] = [];
   for (let i = firstDay - 1; i >= 0; i--) {
-    days.push({ day: prevDays - i, month: month - 1, year: month === 0 ? year - 1 : year, isCurrentMonth: false });
+    days.push({
+      day: prevDays - i,
+      month: month === 0 ? 11 : month - 1,
+      year: month === 0 ? year - 1 : year,
+      isCurrentMonth: false,
+    });
   }
   for (let d = 1; d <= daysInMonth; d++) {
     days.push({ day: d, month, year, isCurrentMonth: true });
   }
   const remaining = 42 - days.length;
   for (let d = 1; d <= remaining; d++) {
-    days.push({ day: d, month: month + 1, year: month === 11 ? year + 1 : year, isCurrentMonth: false });
+    days.push({
+      day: d,
+      month: month === 11 ? 0 : month + 1,
+      year: month === 11 ? year + 1 : year,
+      isCurrentMonth: false,
+    });
   }
   return days;
 }
