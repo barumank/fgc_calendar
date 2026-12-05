@@ -274,7 +274,7 @@ export function TournamentsAdminView() {
               </Field>
             </div>
 
-            <Field label="Ссылка на турнир (Challonge, start.gg, crowdhype)">
+            <Field label="Ссылка на турнир (Challonge, start.gg, crowdhype, VK Play)">
               <input type="text" className={inputClass} value={form.sourceUrl} onChange={set('sourceUrl')} placeholder="https://..." />
             </Field>
             <Field label="Ссылка для общения (Discord, Telegram)">

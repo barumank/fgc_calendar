@@ -11,6 +11,7 @@ import { showToast } from '@/src/components/common/toast-notification';
 import { extractChallongeSlug } from '@/lib/challonge';
 import { extractStartggTournamentSlug, extractStartggEventSlug } from '@/lib/startgg';
 import { extractCrowdhypeEventId, extractCrowdhypeTournamentId, isoToMoscowDateTime, CROWDHYPE_COLLECTIBLE_FORMAT } from '@/lib/crowdhype';
+import { extractVkPlayTournamentId } from '@/lib/vkplay';
 import { formatDate, formatDateRange } from '@/src/lib/format-date';
 import { HeaderActions } from '@/src/components/layout/header-actions';
 
@@ -59,13 +60,16 @@ function TournamentResultRow({ tournament, onUpdated, onChallongeUsage }: {
   const challongeSlug = extractChallongeSlug(tournament.sourceUrl);
   const startggSlug = extractStartggEventSlug(tournament.sourceUrl);
   const crowdhypeTournamentId = extractCrowdhypeTournamentId(tournament.sourceUrl);
+  const vkPlayTournamentId = extractVkPlayTournamentId(tournament.sourceUrl);
   const endpoint = challongeSlug
     ? `/next-api/tournaments/${tournament.id}/challonge-result`
     : startggSlug
       ? `/next-api/tournaments/${tournament.id}/startgg-result`
       : crowdhypeTournamentId
         ? `/next-api/tournaments/${tournament.id}/crowdhype-result`
-        : null;
+        : vkPlayTournamentId
+          ? `/next-api/tournaments/${tournament.id}/vkplay-result`
+          : null;
 
   const handleClick = async (force: boolean) => {
     if (!endpoint || fetching) return;
